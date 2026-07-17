@@ -3,7 +3,10 @@
 // Service Worker for Medi Connect PWA
 // Handles push notifications, caching, and offline functionality
 
+const SW_VERSION = 'v2.0';
 const CACHE_NAME = 'mediconnect-v1';
+
+console.log('🚀 Service Worker loading - Version:', SW_VERSION);
 const urlsToCache = [
   '/',
   '/static/css/main.css',
@@ -42,6 +45,12 @@ self.addEventListener('activate', (event) => {
 
 // Fetch Strategy: Network First, fallback to Cache
 self.addEventListener('fetch', (event) => {
+  // Only cache GET requests
+  if (event.request.method !== 'GET') {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -62,11 +71,15 @@ self.addEventListener('fetch', (event) => {
 
 // Push Notification Handler
 self.addEventListener('push', (event) => {
-  console.log('📩 Push notification received');
+  console.log('�🔔🔔 PUSH EVENT TRIGGERED!!! Version:', SW_VERSION);
+  console.log('📩 Push notification received', event);
+  console.log('📊 Event data exists?', !!event.data);
   
-  const data = event.data ? event.data.json() : {};
-  
-  const title = data.title || 'Medi Connect';
+  try {
+    const data = event.data ? event.data.json() : {};
+    console.log('📦 Notification data:', data);
+    
+    const title = data.title || 'Medi Connect';
   
   // Customize options based on notification type
   let actions = [];
@@ -97,21 +110,19 @@ self.addEventListener('push', (event) => {
     actions = [
       {
         action: 'open',
-        title: 'View',
-        icon: '/logo192.png'
+        title: 'View'
       },
       {
         action: 'close',
-        title: 'Close',
-        icon: '/logo192.png'
+        title: 'Close'
       }
     ];
   }
   
   const options = {
     body: data.body || 'You have a new notification',
-    icon: data.icon || '/logo192.png',
-    badge: data.badge || '/logo192.png',
+    icon: data.icon || '/manifest.json', // Use manifest.json as fallback
+    badge: data.badge || '/manifest.json',
     image: data.image,
     data: data.data || {},
     actions: actions,
@@ -123,7 +134,16 @@ self.addEventListener('push', (event) => {
   
   event.waitUntil(
     self.registration.showNotification(title, options)
+      .then(() => {
+        console.log('✅ Notification displayed successfully');
+      })
+      .catch((error) => {
+        console.error('❌ Error displaying notification:', error);
+      })
   );
+  } catch (error) {
+    console.error('❌ Error in push event handler:', error);
+  }
 });
 
 // Notification Click Handler

@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiClock, FiCalendar, FiAlertCircle, FiBell, FiCheck } from 'react-icons/fi';
 import AddReminderModal from '../../components/Reminders/AddReminderModal';
+import useReminderPolling from '../../hooks/useReminderPolling';
 
 const MedicineReminders = () => {
+  // Polling fallback for when push notifications fail
+  useReminderPolling();
   const [reminders, setReminders] = useState([]);
   const [refillAlerts, setRefillAlerts] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);

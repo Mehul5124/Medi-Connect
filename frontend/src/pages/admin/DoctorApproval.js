@@ -1,9 +1,11 @@
-// Doctor Approval Page
+// Doctor Approval Page — Premium Dark Theme
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../utils/api';
 import { toast } from 'react-toastify';
 
 export default function DoctorApproval() {
+  const navigate = useNavigate();
   const [pendingDoctors, setPendingDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
@@ -11,267 +13,245 @@ export default function DoctorApproval() {
   const [showModal, setShowModal] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
 
-  useEffect(() => {
-    fetchPendingDoctors();
-  }, []);
+  useEffect(() => { fetchPendingDoctors(); }, []);
 
   const fetchPendingDoctors = async () => {
     try {
       setLoading(true);
       const response = await api.get('/admin/doctors/pending-approval');
       setPendingDoctors(response.data.data);
-      setLoading(false);
-    } catch (error) {
-      console.error('Error fetching pending doctors:', error);
+    } catch {
       toast.error('Failed to load pending doctors');
+    } finally {
       setLoading(false);
     }
   };
 
   const handleApprove = async (doctorId) => {
-    if (!window.confirm('Are you sure you want to approve this doctor?')) return;
-
+    if (!window.confirm('Approve this doctor?')) return;
     try {
       setActionLoading(doctorId);
       await api.patch(`/admin/doctors/${doctorId}/approve`);
       toast.success('Doctor approved successfully! 🎉');
-      fetchPendingDoctors(); // Refresh list
-      setActionLoading(null);
+      fetchPendingDoctors();
     } catch (error) {
-      console.error('Error approving doctor:', error);
       toast.error(error.response?.data?.message || 'Failed to approve doctor');
+    } finally {
       setActionLoading(null);
     }
-  };
-
-  const openRejectModal = (doctor) => {
-    setSelectedDoctor(doctor);
-    setShowModal(true);
   };
 
   const handleReject = async () => {
-    if (!rejectReason.trim()) {
-      toast.error('Please provide a reason for rejection');
-      return;
-    }
-
+    if (!rejectReason.trim()) { toast.error('Please provide a rejection reason'); return; }
     try {
       setActionLoading(selectedDoctor._id);
-      await api.patch(`/admin/doctors/${selectedDoctor._id}/reject`, {
-        reason: rejectReason
-      });
-      toast.success('Doctor application rejected');
-      setShowModal(false);
-      setRejectReason('');
-      setSelectedDoctor(null);
-      fetchPendingDoctors(); // Refresh list
-      setActionLoading(null);
+      await api.patch(`/admin/doctors/${selectedDoctor._id}/reject`, { reason: rejectReason });
+      toast.success('Application rejected');
+      setShowModal(false); setRejectReason(''); setSelectedDoctor(null);
+      fetchPendingDoctors();
     } catch (error) {
-      console.error('Error rejecting doctor:', error);
-      toast.error(error.response?.data?.message || 'Failed to reject doctor');
+      toast.error(error.response?.data?.message || 'Failed to reject');
+    } finally {
       setActionLoading(null);
     }
   };
 
+  const infoFields = [
+    { label: 'Specialization', key: 'specialization', icon: '🔬', color: '#60a5fa' },
+    { label: 'Qualification',  key: 'qualification',  icon: '🎓', color: '#34d399' },
+    { label: 'Experience',     key: 'experience',     icon: '⏱️', color: '#a78bfa', suffix: ' years' },
+    { label: 'License No.',    key: 'licenseNumber',  icon: '📜', color: '#fbbf24' },
+    { label: 'Consult. Fee',   key: 'consultationFee',icon: '💰', color: '#f87171', prefix: '₹' },
+    { label: 'Contact',        key: 'phone',          icon: '📞', color: '#fb923c' },
+  ];
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-xl">Loading pending doctors...</div>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }}>
+        <div className="text-center">
+          <div className="w-20 h-20 mx-auto mb-6 relative">
+            <div className="absolute inset-0 rounded-full border-4 border-emerald-500/20 border-t-emerald-500 animate-spin"></div>
+            <div className="absolute inset-3 rounded-full border-4 border-blue-500/10 border-b-blue-400 animate-spin" style={{ animationDuration: '1.5s', animationDirection: 'reverse' }}></div>
+          </div>
+          <p className="text-white font-semibold text-lg">Loading Applications...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Doctor Approval</h1>
-        <p className="text-gray-600 mt-2">
-          Review and approve doctor applications
-        </p>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)' }}>
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #10b981, transparent)', transform: 'translate(30%,-30%)' }}></div>
+        <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full opacity-8" style={{ background: 'radial-gradient(circle, #f59e0b, transparent)', transform: 'translate(-30%,30%)' }}></div>
       </div>
 
-      {/* Stats Badge */}
-      <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6 flex items-center justify-between">
-        <div className="flex items-center">
-          <svg className="w-6 h-6 text-orange-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span className="text-orange-800 font-medium">
-            {pendingDoctors.length} doctor{pendingDoctors.length !== 1 ? 's' : ''} waiting for approval
-          </span>
-        </div>
-        <button 
-          onClick={fetchPendingDoctors}
-          className="text-orange-600 hover:text-orange-800 font-medium flex items-center"
-        >
-          <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Refresh
-        </button>
-      </div>
+      <div className="relative z-10 p-6 lg:p-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-4">
+          <div>
+            <button onClick={() => navigate('/admin/dashboard')} className="flex items-center gap-1.5 text-purple-300 hover:text-white text-sm font-medium mb-3 transition">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+              Back to Dashboard
+            </button>
+            <h1 className="text-4xl font-extrabold text-white tracking-tight">
+              Doctor <span style={{ background: 'linear-gradient(90deg, #34d399, #60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Approvals</span>
+            </h1>
+            <p className="text-slate-400 mt-2 text-sm">Review, verify, and approve doctor applications to the platform</p>
+          </div>
 
-      {/* Doctors List */}
-      {pendingDoctors.length === 0 ? (
-        <div className="bg-white rounded-lg shadow-md p-12 text-center">
-          <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">All Caught Up!</h3>
-          <p className="text-gray-500">No pending doctor applications at the moment.</p>
+          <div className="flex items-center gap-3">
+            {/* Pending Count Badge */}
+            <div className="rounded-2xl px-5 py-3 text-center" style={{ background: pendingDoctors.length > 0 ? 'rgba(245,158,11,0.1)' : 'rgba(16,185,129,0.1)', border: pendingDoctors.length > 0 ? '1px solid rgba(245,158,11,0.3)' : '1px solid rgba(16,185,129,0.3)' }}>
+              <p className="text-xs font-bold uppercase tracking-wider mb-0.5" style={{ color: pendingDoctors.length > 0 ? '#fbbf24' : '#34d399' }}>Pending</p>
+              <p className="text-3xl font-black text-white">{pendingDoctors.length}</p>
+            </div>
+            <button onClick={fetchPendingDoctors} className="p-3 rounded-xl transition-all hover:scale-110" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }} title="Refresh">
+              <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            </button>
+          </div>
         </div>
-      ) : (
-        <div className="grid gap-6">
-          {pendingDoctors.map((doctor) => (
-            <div key={doctor._id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition p-6">
-              <div className="flex flex-col md:flex-row gap-6">
-                {/* Doctor Info */}
-                <div className="flex-1">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="text-2xl font-bold text-gray-800">{doctor.name}</h3>
-                      <p className="text-gray-600">{doctor.email}</p>
-                      <p className="text-sm text-gray-500 mt-1">
-                        Applied on: {new Date(doctor.createdAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </p>
+
+        {/* Empty State */}
+        {pendingDoctors.length === 0 ? (
+          <div className="rounded-2xl py-24 text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div className="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-5" style={{ background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)' }}>✅</div>
+            <h3 className="text-white font-black text-2xl mb-2">All Caught Up!</h3>
+            <p className="text-slate-500 text-sm">No pending doctor applications at the moment.</p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {pendingDoctors.map((doctor) => (
+              <div key={doctor._id} className="rounded-2xl overflow-hidden group transition-all duration-300 hover:shadow-2xl" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(12px)' }}>
+                {/* Top accent line */}
+                <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #f59e0b, #d97706, transparent)' }}></div>
+
+                <div className="p-6 flex flex-col lg:flex-row gap-6">
+                  {/* Left — Doctor Info */}
+                  <div className="flex-1">
+                    {/* Name & Header */}
+                    <div className="flex items-start justify-between mb-5">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-xl" style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}>
+                          {doctor.firstName?.[0]}{doctor.lastName?.[0]}
+                        </div>
+                        <div>
+                          <h3 className="text-white font-black text-xl">Dr. {doctor.firstName} {doctor.lastName}</h3>
+                          <p className="text-slate-400 text-sm mt-0.5">{doctor.email}</p>
+                          <p className="text-slate-600 text-xs mt-1">
+                            Applied {new Date(doctor.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1.5 rounded-full text-xs font-black" style={{ background: 'rgba(245,158,11,0.15)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.3)' }}>
+                        ⏳ Pending
+                      </span>
                     </div>
-                    <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
-                      Pending
-                    </span>
+
+                    {/* Detail Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {infoFields.map(field => (
+                        <div key={field.key} className="rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-base">{field.icon}</span>
+                            <p className="text-slate-500 text-xs font-medium">{field.label}</p>
+                          </div>
+                          <p className="text-white text-sm font-bold">
+                            {field.prefix || ''}{doctor[field.key] || '—'}{field.suffix || ''}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Bio if present */}
+                    {doctor.bio && (
+                      <div className="mt-3 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <p className="text-slate-500 text-xs font-medium mb-1">About</p>
+                        <p className="text-slate-300 text-sm leading-relaxed line-clamp-2">{doctor.bio}</p>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Professional Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-blue-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">Specialization</p>
-                        <p className="font-semibold text-gray-800">{doctor.specialization || 'Not specified'}</p>
-                      </div>
-                    </div>
+                  {/* Right — Action Buttons */}
+                  <div className="flex lg:flex-col gap-3 lg:w-44">
+                    <button
+                      onClick={() => handleApprove(doctor._id)}
+                      disabled={actionLoading === doctor._id}
+                      className="flex-1 lg:flex-none flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 hover:scale-105 disabled:opacity-40"
+                      style={{ background: 'linear-gradient(135deg, #10b981, #059669)', boxShadow: '0 4px 20px rgba(16,185,129,0.35)' }}
+                    >
+                      {actionLoading === doctor._id ? (
+                        <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin"></div>
+                      ) : (
+                        <>
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
+                          Approve
+                        </>
+                      )}
+                    </button>
 
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-green-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">Qualification</p>
-                        <p className="font-semibold text-gray-800">{doctor.qualification || 'Not specified'}</p>
-                      </div>
-                    </div>
+                    <button
+                      onClick={() => { setSelectedDoctor(doctor); setShowModal(true); }}
+                      disabled={actionLoading === doctor._id}
+                      className="flex-1 lg:flex-none flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 hover:scale-105 disabled:opacity-40"
+                      style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)', boxShadow: '0 4px 20px rgba(239,68,68,0.3)' }}
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                      Reject
+                    </button>
 
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-purple-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">Experience</p>
-                        <p className="font-semibold text-gray-800">{doctor.experience || 0} years</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-yellow-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">License Number</p>
-                        <p className="font-semibold text-gray-800">{doctor.licenseNumber || 'Not specified'}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-red-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">Consultation Fee</p>
-                        <p className="font-semibold text-gray-800">₹{doctor.consultationFee || 0}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start">
-                      <svg className="w-5 h-5 text-indigo-600 mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                      </svg>
-                      <div>
-                        <p className="text-sm text-gray-500">Contact</p>
-                        <p className="font-semibold text-gray-800">{doctor.phone || 'Not provided'}</p>
-                      </div>
+                    <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                      <p className="text-slate-500 text-xs font-medium">Joined</p>
+                      <p className="text-white text-xs font-bold mt-0.5">{new Date(doctor.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
                     </div>
                   </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex flex-col gap-3 md:w-48">
-                  <button
-                    onClick={() => handleApprove(doctor._id)}
-                    disabled={actionLoading === doctor._id}
-                    className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    {actionLoading === doctor._id ? 'Processing...' : 'Approve'}
-                  </button>
-
-                  <button
-                    onClick={() => openRejectModal(doctor)}
-                    disabled={actionLoading === doctor._id}
-                    className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    Reject
-                  </button>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Reject Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-gray-800 mb-4">Reject Doctor Application</h3>
-            <p className="text-gray-600 mb-4">
-              You are about to reject <strong>{selectedDoctor?.name}</strong>'s application.
-              Please provide a reason:
-            </p>
-            <textarea
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="Enter rejection reason..."
-              className="w-full border border-gray-300 rounded-lg p-3 mb-4 h-32 resize-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-            />
-            <div className="flex gap-3">
-              <button
-                onClick={() => {
-                  setShowModal(false);
-                  setRejectReason('');
-                  setSelectedDoctor(null);
-                }}
-                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-medium transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleReject}
-                disabled={actionLoading}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition disabled:opacity-50"
-              >
-                {actionLoading ? 'Rejecting...' : 'Confirm Rejection'}
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}>
+          <div className="w-full max-w-md rounded-3xl" style={{ background: 'linear-gradient(135deg, #1e1b4b, #1e293b)', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 40px 80px rgba(0,0,0,0.6)' }}>
+            <div className="p-6" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+              <div className="flex items-center gap-3 mb-1">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{ background: 'rgba(239,68,68,0.15)' }}>❌</div>
+                <h3 className="text-white font-black text-xl">Reject Application</h3>
+              </div>
+              <p className="text-slate-400 text-sm mt-2">
+                You are rejecting <span className="text-white font-bold">Dr. {selectedDoctor?.firstName} {selectedDoctor?.lastName}</span>'s application.
+              </p>
+            </div>
+            <div className="p-6">
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Rejection Reason *</label>
+              <textarea
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Provide a clear and professional reason for rejection..."
+                rows={4}
+                className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500 resize-none mb-5"
+                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)' }}
+              />
+              <div className="flex gap-3">
+                <button
+                  onClick={() => { setShowModal(false); setRejectReason(''); setSelectedDoctor(null); }}
+                  className="flex-1 py-3 rounded-xl text-sm font-semibold text-slate-400 transition hover:text-white"
+                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleReject}
+                  disabled={!!actionLoading}
+                  className="flex-1 py-3 rounded-xl text-sm font-black text-white transition hover:opacity-90 disabled:opacity-50"
+                  style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)', boxShadow: '0 4px 20px rgba(239,68,68,0.35)' }}
+                >
+                  {actionLoading ? 'Rejecting...' : 'Confirm Rejection'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

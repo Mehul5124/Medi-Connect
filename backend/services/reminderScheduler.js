@@ -101,8 +101,8 @@ const startReminderScheduler = () => {
           type: 'medicine-reminder',
           title: `💊 Time to take ${reminder.medicineName}`,
           body: `Dosage: ${reminder.dosage}${mealTimingText}${matchingSlot.label ? ` (${matchingSlot.label})` : ''}`,
-          icon: '/logo192.png',
-          badge: '/logo192.png',
+          icon: '/manifest.json',
+          badge: '/manifest.json',
           tag: `reminder-${reminder._id}-${currentTime.replace(':', '')}`,
           data: {
             reminderId: reminder._id.toString(),

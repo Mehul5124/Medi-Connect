@@ -1,232 +1,203 @@
-// Admin Dashboard with Statistics
+// Admin Dashboard with Statistics — Premium Dark Theme
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/api';
 import { toast } from 'react-toastify';
 
+const quickActions = [
+  { label: 'Approve Doctors', icon: '👨‍⚕️', route: '/admin/doctor-approval', gradFrom: '#10b981', gradTo: '#059669', desc: 'Review pending applications' },
+  { label: 'Manage Users',    icon: '👥', route: '/admin/users',           gradFrom: '#6366f1', gradTo: '#8b5cf6', desc: 'View all patients & doctors' },
+  { label: 'Appointments',   icon: '📅', route: '/admin/appointments',     gradFrom: '#3b82f6', gradTo: '#2563eb', desc: 'Oversight of all bookings' },
+  { label: 'Prescriptions',  icon: '📋', route: '/admin/prescriptions',    gradFrom: '#f59e0b', gradTo: '#d97706', desc: 'View issued prescriptions' },
+  { label: 'Analytics',      icon: '📊', route: '/admin/analytics',        gradFrom: '#ec4899', gradTo: '#db2777', desc: 'Platform performance data' },
+  { label: 'News Manager',   icon: '📰', route: '/admin/news',             gradFrom: '#14b8a6', gradTo: '#0d9488', desc: 'Manage medical articles' },
+  { label: 'System Logs',    icon: '🖥️', route: '/admin/logs',             gradFrom: '#64748b', gradTo: '#475569', desc: 'Health & activity monitor' },
+];
+
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalPatients: 0,
-    totalDoctors: 0,
-    pendingDoctors: 0,
-    totalAppointments: 0,
-    pendingAppointments: 0,
-    completedAppointments: 0,
-    totalFeedback: 0,
-    averageRating: 0,
-    recentUsers: 0
+    totalUsers: 0, totalPatients: 0, totalDoctors: 0, pendingDoctors: 0,
+    totalAppointments: 0, pendingAppointments: 0, completedAppointments: 0,
+    totalFeedback: 0, averageRating: 0, recentUsers: 0
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchDashboardStats();
-  }, []);
+  useEffect(() => { fetchDashboardStats(); }, []);
 
   const fetchDashboardStats = async () => {
     try {
       const response = await api.get('/admin/dashboard-stats');
       setStats(response.data.data);
-      setLoading(false);
     } catch (error) {
-      console.error('Error fetching stats:', error);
       toast.error('Failed to load dashboard statistics');
+    } finally {
       setLoading(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-xl">Loading dashboard...</div>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }}>
+        <div className="text-center">
+          <div className="w-20 h-20 mx-auto mb-6 relative">
+            <div className="absolute inset-0 rounded-full border-4 border-purple-500/20 border-t-purple-500 animate-spin"></div>
+            <div className="absolute inset-3 rounded-full border-4 border-blue-500/10 border-b-blue-400 animate-spin" style={{ animationDuration: '1.5s', animationDirection: 'reverse' }}></div>
+          </div>
+          <p className="text-white font-semibold text-lg">Loading Dashboard...</p>
+          <p className="text-slate-500 text-sm mt-1 animate-pulse">Fetching system statistics</p>
+        </div>
       </div>
     );
   }
 
+  const statCards = [
+    { label: 'Total Users',       value: stats.totalUsers,        icon: '👥', sub: `+${stats.recentUsers} this week`, gradFrom: '#6366f1', gradTo: '#8b5cf6', clickRoute: '/admin/users' },
+    { label: 'Active Doctors',    value: stats.totalDoctors,      icon: '👨‍⚕️', sub: `${stats.totalPatients} patients`, gradFrom: '#10b981', gradTo: '#059669' },
+    { label: 'Pending Approvals', value: stats.pendingDoctors,    icon: '⏳', sub: 'Click to review →', gradFrom: '#f59e0b', gradTo: '#d97706', clickRoute: '/admin/doctor-approval', alert: stats.pendingDoctors > 0 },
+    { label: 'Appointments',      value: stats.totalAppointments, icon: '📅', sub: `${stats.pendingAppointments} pending`, gradFrom: '#3b82f6', gradTo: '#2563eb', clickRoute: '/admin/appointments' },
+    { label: 'Completed',         value: stats.completedAppointments, icon: '✅', sub: 'All time',      gradFrom: '#14b8a6', gradTo: '#0d9488' },
+    { label: 'Avg Rating',        value: `${stats.averageRating}⭐`, icon: '⭐', sub: `${stats.totalFeedback} reviews`,  gradFrom: '#ec4899', gradTo: '#db2777' },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
-        <p className="text-gray-600 mt-2">Welcome back, {user?.name}! Here's your system overview.</p>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)' }}>
+      {/* Decorative blobs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #7c3aed, transparent)' }}></div>
+        <div className="absolute top-1/2 -left-40 w-80 h-80 rounded-full opacity-8" style={{ background: 'radial-gradient(circle, #2563eb, transparent)' }}></div>
+        <div className="absolute -bottom-40 right-1/4 w-96 h-96 rounded-full opacity-8" style={{ background: 'radial-gradient(circle, #10b981, transparent)' }}></div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {/* Total Users */}
-        <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm font-medium">Total Users</p>
-              <h3 className="text-3xl font-bold text-gray-800 mt-2">{stats.totalUsers}</h3>
+      <div className="relative z-10 p-6 lg:p-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-4">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>🏥</div>
+              <span className="text-slate-400 text-sm font-medium uppercase tracking-widest">MediConnect Admin</span>
             </div>
-            <div className="bg-blue-100 p-3 rounded-full">
-              <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            </div>
+            <h1 className="text-4xl font-extrabold text-white tracking-tight">
+              Welcome back, <span style={{ background: 'linear-gradient(90deg, #a78bfa, #60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{user?.firstName || 'Admin'}</span> 👋
+            </h1>
+            <p className="text-slate-400 mt-2 text-sm">Here's your complete system overview for today</p>
           </div>
-          <p className="text-sm text-gray-500 mt-4">
-            <span className="text-green-600 font-medium">+{stats.recentUsers}</span> new this week
-          </p>
+          <button onClick={logout} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+            Logout
+          </button>
         </div>
 
-        {/* Total Doctors */}
-        <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm font-medium">Active Doctors</p>
-              <h3 className="text-3xl font-bold text-gray-800 mt-2">{stats.totalDoctors}</h3>
+        {/* Alert Banner */}
+        {stats.pendingDoctors > 0 && (
+          <div className="rounded-2xl p-5 mb-8 flex items-center gap-4" style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)' }}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: 'rgba(245,158,11,0.2)' }}>⚠️</div>
+            <div className="flex-1">
+              <p className="text-white font-bold">Action Required!</p>
+              <p className="text-amber-400 text-sm mt-0.5">You have <span className="font-black">{stats.pendingDoctors}</span> doctor{stats.pendingDoctors > 1 ? 's' : ''} waiting for your approval.</p>
             </div>
-            <div className="bg-green-100 p-3 rounded-full">
-              <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </div>
+            <button onClick={() => navigate('/admin/doctor-approval')} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white transition hover:opacity-90" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+              Review Now →
+            </button>
           </div>
-          <p className="text-sm text-gray-500 mt-4">
-            {stats.totalPatients} patients registered
-          </p>
-        </div>
+        )}
 
-        {/* Pending Approvals */}
-        <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition cursor-pointer"
-             onClick={() => navigate('/admin/doctor-approval')}>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm font-medium">Pending Doctors</p>
-              <h3 className="text-3xl font-bold text-orange-600 mt-2">{stats.pendingDoctors}</h3>
+        {/* Stat Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-10">
+          {statCards.map((card, i) => (
+            <div
+              key={i}
+              onClick={() => card.clickRoute && navigate(card.clickRoute)}
+              className={`rounded-2xl p-5 relative overflow-hidden group transition-all duration-300 hover:scale-105 ${card.clickRoute ? 'cursor-pointer' : ''}`}
+              style={{
+                background: 'rgba(255,255,255,0.05)',
+                border: card.alert ? `1px solid ${card.gradFrom}60` : '1px solid rgba(255,255,255,0.08)',
+                backdropFilter: 'blur(12px)',
+                boxShadow: card.alert ? `0 0 20px ${card.gradFrom}30` : 'none',
+              }}
+            >
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" style={{ background: `linear-gradient(135deg, ${card.gradFrom}12, ${card.gradTo}08)` }}></div>
+              <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl opacity-70" style={{ background: `linear-gradient(90deg, ${card.gradFrom}, ${card.gradTo})` }}></div>
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-3 shadow-lg" style={{ background: `linear-gradient(135deg, ${card.gradFrom}30, ${card.gradTo}20)`, border: `1px solid ${card.gradFrom}40` }}>
+                  {card.icon}
+                </div>
+                <p className="text-2xl font-black text-white">{card.value ?? 0}</p>
+                <p className="text-xs font-bold text-slate-300 mt-0.5">{card.label}</p>
+                <p className="text-xs mt-1" style={{ color: card.alert ? card.gradFrom : '#475569' }}>{card.sub}</p>
+              </div>
             </div>
-            <div className="bg-orange-100 p-3 rounded-full">
-              <svg className="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <p className="text-sm text-blue-600 mt-4 font-medium">
-            Click to review →
-          </p>
-        </div>
-
-        {/* Appointments */}
-        <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm font-medium">Total Appointments</p>
-              <h3 className="text-3xl font-bold text-gray-800 mt-2">{stats.totalAppointments}</h3>
-            </div>
-            <div className="bg-purple-100 p-3 rounded-full">
-              <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-          </div>
-          <p className="text-sm text-gray-500 mt-4">
-            {stats.pendingAppointments} pending, {stats.completedAppointments} completed
-          </p>
-        </div>
-      </div>
-
-      {/* Secondary Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {/* Feedback Stats */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex items-center mb-4">
-            <div className="bg-yellow-100 p-2 rounded-full mr-3">
-              <svg className="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-gray-500 text-sm">Total Feedback</p>
-              <p className="text-2xl font-bold text-gray-800">{stats.totalFeedback}</p>
-            </div>
-          </div>
-          <div className="flex items-center">
-            <span className="text-yellow-500 text-xl mr-2">★</span>
-            <span className="text-xl font-bold text-gray-800">{stats.averageRating}</span>
-            <span className="text-gray-500 text-sm ml-2">/ 5.0 average</span>
-          </div>
+          ))}
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md p-6 text-white col-span-2">
-          <h3 className="text-xl font-bold mb-4">Quick Actions</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <button 
-              onClick={() => navigate('/admin/doctor-approval')}
-              className="bg-white text-blue-600 px-4 py-3 rounded-lg font-medium hover:bg-blue-50 transition flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Approve Doctors
-            </button>
-            <button 
-              onClick={() => navigate('/admin/users')}
-              className="bg-white text-blue-600 px-4 py-3 rounded-lg font-medium hover:bg-blue-50 transition flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              Manage Users
-            </button>
-            <button 
-              onClick={() => navigate('/admin/appointments')}
-              className="bg-white text-blue-600 px-4 py-3 rounded-lg font-medium hover:bg-blue-50 transition flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              View Appointments
-            </button>
-            <button 
-              onClick={() => navigate('/admin/prescriptions')}
-              className="bg-white text-blue-600 px-4 py-3 rounded-lg font-medium hover:bg-blue-50 transition flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Prescriptions
-            </button>
-            <button 
-              onClick={() => navigate('/admin/analytics')}
-              className="bg-white text-blue-600 px-4 py-3 rounded-lg font-medium hover:bg-blue-50 transition flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              Analytics
-            </button>
+        <div className="mb-10">
+          <div className="flex items-center gap-3 mb-5">
+            <h2 className="text-white font-black text-xl">Quick Actions</h2>
+            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.06)' }}></div>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
+            {quickActions.map((action, i) => (
+              <button
+                key={i}
+                onClick={() => navigate(action.route)}
+                className="rounded-2xl p-4 text-left group transition-all duration-300 hover:scale-105 hover:shadow-2xl"
+                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform shadow-lg" style={{ background: `linear-gradient(135deg, ${action.gradFrom}, ${action.gradTo})`, boxShadow: `0 4px 12px ${action.gradFrom}40` }}>
+                  {action.icon}
+                </div>
+                <p className="text-white text-xs font-bold leading-tight">{action.label}</p>
+                <p className="text-slate-600 text-xs mt-0.5 leading-tight">{action.desc}</p>
+              </button>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* Recent Activity / Alerts */}
-      {stats.pendingDoctors > 0 && (
-        <div className="bg-orange-50 border-l-4 border-orange-500 p-6 rounded-lg shadow-md">
-          <div className="flex items-center">
-            <svg className="w-6 h-6 text-orange-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <div>
-              <h3 className="font-bold text-orange-800">Action Required!</h3>
-              <p className="text-orange-700">
-                You have <span className="font-bold">{stats.pendingDoctors}</span> doctor{stats.pendingDoctors > 1 ? 's' : ''} waiting for approval.{' '}
-                <button 
-                  onClick={() => navigate('/admin/doctor-approval')}
-                  className="underline font-medium hover:text-orange-900"
-                >
-                  Review now →
-                </button>
-              </p>
+        {/* Bottom Stats Row */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Platform Health */}
+          <div className="rounded-2xl p-6" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
+            <h3 className="text-white font-bold text-base mb-5">Platform Health</h3>
+            {[
+              { label: 'Appointment Completion', value: stats.totalAppointments > 0 ? Math.round((stats.completedAppointments / stats.totalAppointments) * 100) : 0, color: '#3b82f6', suffix: '%' },
+              { label: 'Doctor Approval Rate', value: stats.totalDoctors + stats.pendingDoctors > 0 ? Math.round((stats.totalDoctors / (stats.totalDoctors + stats.pendingDoctors)) * 100) : 0, color: '#10b981', suffix: '%' },
+            ].map(bar => (
+              <div key={bar.label} className="mb-4">
+                <div className="flex justify-between mb-1.5">
+                  <span className="text-slate-400 text-xs font-medium">{bar.label}</span>
+                  <span className="text-white text-xs font-bold">{bar.value}{bar.suffix}</span>
+                </div>
+                <div className="w-full h-2 rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                  <div className="h-2 rounded-full transition-all duration-1000" style={{ width: `${bar.value}%`, background: `linear-gradient(90deg, ${bar.color}, ${bar.color}99)`, boxShadow: `0 0 10px ${bar.color}50` }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Rating Card */}
+          <div className="rounded-2xl p-6" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
+            <h3 className="text-white font-bold text-base mb-5">Patient Satisfaction</h3>
+            <div className="flex items-center gap-4 mb-4">
+              <p className="text-6xl font-black" style={{ color: '#fbbf24' }}>{stats.averageRating}</p>
+              <div>
+                <div className="flex gap-0.5 mb-1">
+                  {[1,2,3,4,5].map(n => (
+                    <span key={n} className="text-2xl" style={{ color: n <= Math.round(stats.averageRating) ? '#fbbf24' : 'rgba(255,255,255,0.08)' }}>★</span>
+                  ))}
+                </div>
+                <p className="text-slate-500 text-xs">out of 5.0</p>
+              </div>
+            </div>
+            <p className="text-slate-500 text-sm">Based on <span className="text-white font-bold">{stats.totalFeedback}</span> patient reviews</p>
+            <div className="mt-4 pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              <p className="text-slate-500 text-xs"><span className="text-emerald-400 font-bold">+{stats.recentUsers}</span> new users joined this week</p>
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
